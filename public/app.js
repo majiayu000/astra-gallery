@@ -268,7 +268,11 @@ function categories() {
     b.onclick = () => {
       active = key;
       limit = 12;
-      categories();
+      for (const button of nav.querySelectorAll('button')) {
+        const selected = button === b;
+        button.className = 'nav-item' + (selected ? ' active' : '');
+        button.setAttribute('aria-pressed', String(selected));
+      }
       render();
     };
     nav.append(b);
