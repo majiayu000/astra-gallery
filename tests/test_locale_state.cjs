@@ -170,3 +170,26 @@ for (const failure of ['reject', 'httpError', 'badJson']) {
 }
 
 module.exports = { harness, assertLocale };
+
+test('activating a category keeps its button in the keyboard navigation order', async () => {
+  for (const code of ['en', 'zh']) {
+    const app = harness({ query: '?lang=' + code });
+    await app.ready;
+    const nav = app.selectors.get('#categories');
+    const before = nav.querySelectorAll('button');
+    assert.equal(before.length, 2);
+    const [all, category] = before;
+
+    category.onclick();
+    const after = nav.querySelectorAll('button');
+    assert.equal(after[0], all);
+    assert.equal(after[1], category);
+    assert.equal(all.attributes['aria-pressed'], 'false');
+    assert.equal(category.attributes['aria-pressed'], 'true');
+
+    all.onclick();
+    assert.equal(nav.querySelectorAll('button')[0], all);
+    assert.equal(all.attributes['aria-pressed'], 'true');
+    assert.equal(category.attributes['aria-pressed'], 'false');
+  }
+});
