@@ -1,6 +1,28 @@
 {
-  "updated": "2026-10-20",
+  "updated": "2026-12-23",
   "entries": [
+    {
+      "id": "ev-loong-electric-racing",
+      "title": {
+        "en": "EV-LOONG — browser electric-car racing",
+        "zh": "EV-LOONG 电龙赛车 · 浏览器电动车竞速"
+      },
+      "description": {
+        "en": "A Three.js racing game with seven tracks, TV-style race cameras and a photo mode. The creator reports building it over many passes with GPT-6.3 Astra in Codex, with Blender and Tripo assets and hand-tuned track sections.",
+        "zh": "基于 Three.js 的浏览器赛车游戏，包含七条赛道、电视转播式机位与拍照模式。作者自述在 Codex 中用 GPT-6.3 Astra 多轮迭代开发，配合 Blender、Tripo 素材，部分赛道段落手工调整。"
+      },
+      "category": "3d-spatial",
+      "proof_type": "source+creator-statement+live-url",
+      "source_url": "https://astra-games.ycombinator.com/g/ev-loong-electric-racing-ji",
+      "live_url": "https://evloong.crdc95k4nj.chatgpt.site/?lang=en",
+      "author": "Li Zhen (OakcoderX)",
+      "cost_note": null,
+      "why_included": {
+        "en": "Creator submission with a public build write-up and playable site. Links checked, not an independent rerun or one-shot claim. Only selected engine components are public (MIT), not the full game; no permission to reuse its assets or media. Cost was not supplied.",
+        "zh": "作者投稿，提供公开的制作说明和可玩网站。已核对链接，未独立复跑，不作为一次生成案例。仅部分引擎组件以 MIT 公开，并非完整游戏；未授权复用素材或画面。作者未提供成本。"
+      },
+      "verified": true
+    },
     {
       "id": "within-fatasia",
       "title": {
