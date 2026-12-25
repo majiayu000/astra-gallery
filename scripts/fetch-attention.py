@@ -54,7 +54,10 @@ def derive(m: dict):
     impr = m.get("impressions")
     if not impr or impr <= 0:
         return None
-    engage = sum(m.get(k, 0) for k in ("likes", "reposts", "replies", "quotes", "bookmarks"))
+    components = ("likes", "reposts", "replies", "quotes", "bookmarks")
+    if any(key not in m for key in components):
+        return None
+    engage = sum(m[key] for key in components)
     return {"engage_per_1k_impr": round(1000.0 * engage / impr, 1)}
 
 

@@ -112,6 +112,42 @@ class CommandTests(unittest.TestCase):
                         self.assertEqual(output["title"], "Catalog")
                         self.assertIn("updated", output)
 
+    def test_derived_rate_requires_complete_engagement_counts(self):
+        keys = ["like_count", "repost_count", "reply_count", "quote_count", "bookmark_count"]
+        zeros = dict.fromkeys(keys, 0)
+        full = {"impression_count": 1000, **zeros, "like_count": 2}
+        # (reported metrics, expected rate); null and absent counts both mean unknown.
+        cases = [({"impression_count": 1000}, None),
+                 ({"impression_count": 1000, **zeros}, 0.0),
+                 (full, 2.0), ({**full, "impression_count": 0}, None)]
+        for key in keys:
+            cases.append(({k: v for k, v in full.items() if k != key}, None))
+            cases.append(({**full, key: None}, None))
+
+        with tempfile.TemporaryDirectory() as directory:
+            metrics = Path(directory) / "metrics.json"
+            target = Path(directory) / "entries.json"
+            by_id = {str(i): counts for i, (counts, _) in enumerate(cases, 1)}
+            metrics.write_text(json.dumps({"fetched_at": FETCHED_AT, "by_status_id": by_id}))
+            target.write_text(json.dumps([
+                {"source_url": f"https://x.com/demo/status/{i}"} for i in by_id
+            ]))
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "--metrics", str(metrics), "--targets", str(target)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            entries = json.loads(target.read_text())
+            self.assertEqual(len(entries), len(cases))
+            for (counts, expected), entry in zip(cases, entries):
+                with self.subTest(counts=counts):
+                    attention = entry["attention"]
+                    self.assertEqual(attention["metrics"], fetch_attention.map_metrics(counts))
+                    if expected is None:
+                        self.assertNotIn("derived", attention)
+                    else:
+                        self.assertEqual(attention["derived"], {"engage_per_1k_impr": expected})
+
     def test_invalid_input_fails_without_writing_target(self):
         for metrics_text, target_text in [
             ("not json", '[{"source_url": "https://x.com/demo/status/123"}]'),
