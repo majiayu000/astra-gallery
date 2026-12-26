@@ -1,6 +1,50 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-27",
   "entries": [
+    {
+      "id": "ev-loong-akina-drift-king",
+      "title": {
+        "en": "Akina Drift King",
+        "zh": "Akina Drift King · 秋名山漂移挑战"
+      },
+      "description": {
+        "en": "Drift through ten mountain stages at night to deliver tofu in an AE86 or a trike. Li Zhen describes refining this EV LOONG browser game with Astra over several rounds of playtesting.",
+        "zh": "驾驶 AE86 或三轮车，趁夜沿山路漂移送豆腐，挑战十个关卡。作者 Li Zhen 称，这款 EV LOONG 网页游戏经过多轮试玩，并用 Astra 反复调整。"
+      },
+      "category": "3d-spatial",
+      "proof_type": "source+creator-statement+live-url",
+      "source_url": "https://x.com/oakfilm/status/2136395887106744764",
+      "live_url": "https://evloong-akina-drift-king.crdc95k4nj.chatgpt.site/?lang=en",
+      "author": "Li Zhen (OakcoderX / @oakfilm)",
+      "cost_note": null,
+      "why_included": {
+        "en": "Li Zhen credits Astra and describes several rounds of development and playtesting. We checked the announcement and game link without independently recreating the build. The creator permits links and credit only.",
+        "zh": "作者 Li Zhen 在公告中说明使用了 Astra，并在投稿中介绍了多轮开发和试玩调优的过程。已核对公告与试玩链接，未独立复跑。作者仅授权署名和链接。"
+      },
+      "verified": true
+    },
+    {
+      "id": "ev-loong-new-york-street-race",
+      "title": {
+        "en": "New York Street Race",
+        "zh": "New York Street Race · 纽约街头竞速"
+      },
+      "description": {
+        "en": "Choose from ten vehicles for a 10 km race through changing weather on a Manhattan-inspired circuit. Narrow vehicles can cut through Central Park. Li Zhen reports using Astra across multiple rounds of development and playtesting for EV LOONG.",
+        "zh": "从十辆车中任选一辆，在以曼哈顿为原型的十公里赛道上应对天气变化。窄车还能穿过中央公园抄近路。作者 Li Zhen 称，这款 EV LOONG 网页游戏由 Astra 辅助开发，经过多轮试玩和调整。"
+      },
+      "category": "3d-spatial",
+      "proof_type": "source+creator-statement+live-url",
+      "source_url": "https://x.com/oakfilm/status/2136600195584692364",
+      "live_url": "https://evloong-new-york-street-race.crdc95k4nj.chatgpt.site/?lang=en",
+      "author": "Li Zhen (OakcoderX / @oakfilm)",
+      "cost_note": null,
+      "why_included": {
+        "en": "Li Zhen credits Astra and describes several rounds of development and playtesting. We checked the announcement and game link without independently recreating the build. The creator permits links and credit only.",
+        "zh": "作者 Li Zhen 在公告中说明使用了 Astra，并在投稿中介绍了多轮开发和试玩调优的过程。已核对公告与试玩链接，未独立复跑。作者仅授权署名和链接。"
+      },
+      "verified": true
+    },
     {
       "id": "ev-loong-electric-racing",
       "title": {
