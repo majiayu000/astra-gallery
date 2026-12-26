@@ -24,7 +24,7 @@ The site's [reading notes](https://majiayu000.github.io/astra-gallery/#reading-n
 ## Attention signals (optional)
 
 Cards may show public X interaction counts (`attention` on an entry) when available:
-impressions, likes, reposts, bookmarks. Missing data is omitted — never faked as zero.
+impressions, likes, reposts, bookmarks. Missing data is omitted — never faked as zero. The catalog includes an engagement rate per 1,000 impressions only when impressions are positive and all five counts (likes, reposts, replies, quotes and bookmarks) are present. An explicit count of zero is valid.
 
 Refresh merge (after you have a `metrics.json` from the X API):
 
