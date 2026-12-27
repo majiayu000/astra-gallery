@@ -68,7 +68,7 @@ function url(v) {
 }
 
 function compactNum(n) {
-  if (n == null || !Number.isFinite(n) || n <= 0) return null;
+  if (n == null || !Number.isFinite(n) || n < 0) return null;
   const locale = lang === 'zh' ? 'zh-CN' : 'en';
   try {
     return new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(n);

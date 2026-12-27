@@ -193,3 +193,35 @@ test('activating a category keeps its button in the keyboard navigation order', 
     assert.equal(category.attributes['aria-pressed'], 'false');
   }
 });
+
+for (const code of ['en', 'zh']) {
+  test('cards and details distinguish reported zeros from unavailable counts (' + code + ')', async () => {
+    const app = harness({ query: '?lang=' + code });
+    await app.ready;
+    const tr = translations[code];
+    const date = tr.sigRecordedAt.replace('{date}', '2026-10-01');
+    const views = n => n + ' ' + tr.sigViews;
+    const likes = n => n + ' ' + tr.sigLikes;
+    for (const [metrics, parts] of [
+      [{ impressions: 18, likes: 0 }, [views(18), likes(0)]],
+      [{ impressions: 0 }, [views(0)]],
+      [{ impressions: null, likes: 0 }, [likes(0)]],
+      [{ impressions: 0, likes: 0 }, [views(0), likes(0)]],
+      [{ impressions: 18 }, [views(18)]],
+      [{ likes: 3 }, [likes(3)]],
+      [{}, []],
+      [{ impressions: null, likes: -1 }, []],
+    ]) {
+      app.context.sampleMetrics = metrics;
+      vm.runInContext("entries[0].attention = { metrics: sampleMetrics, fetched_at: '2026-10-01T00:00:00Z' }; featured(); render();", app.context);
+      app.selectors.get('#result-grid').querySelector('button').onclick();
+      const expected = parts.length ? [[...parts, date].join(' · ')] : [];
+      for (const selector of ['#featured', '#result-grid', '#detail-body']) {
+        const lines = app.selectors.get(selector).querySelectorAll('p')
+          .filter(p => p.className === 'attention-line').map(p => p.textContent);
+        assert.deepEqual(lines, expected, selector + ': ' + JSON.stringify(metrics));
+      }
+      app.selectors.get('#detail').close();
+    }
+  });
+}
