@@ -10,7 +10,7 @@ const translations = Object.fromEntries(['zh', 'en'].map(code =>
   [code, JSON.parse(fs.readFileSync(path.join(root, 'public/i18n', code + '.json'), 'utf8'))]));
 
 // Inert source-level adapters: no browser, network, real storage, or media loading.
-function harness({ query = '', saved = null, navigatorLanguage = 'en', storageThrows = false } = {}) {
+function harness({ query = '', saved = null, navigatorLanguage = 'en', storageThrows = false, catalogResponse } = {}) {
   const selectors = new Map();
   class Element {
     constructor(tag = 'div') { this.tagName = tag.toUpperCase(); this.children = []; this.attributes = {}; this.dataset = {}; this.value = ''; this.disabled = false; }
@@ -57,7 +57,7 @@ function harness({ query = '', saved = null, navigatorLanguage = 'en', storageTh
     console: { error: error => errors.push(String(error)) },
     fetch: async url => {
       requests.push(url);
-      if (url === './entries.json') return response({ entries });
+      if (url === './entries.json') return catalogResponse ? catalogResponse(entries) : response({ entries });
       const match = /^\.\/i18n\/(zh|en)\.json$/.exec(url);
       assert.ok(match, 'Unexpected request: ' + url);
       if (!deferTranslations) return response(translations[match[1]]);
@@ -225,3 +225,55 @@ for (const code of ['en', 'zh']) {
     }
   });
 }
+
+test('pending catalog stays loading during filtering and then displays the real result', async () => {
+  let began, finish;
+  const requested = new Promise(resolve => { began = resolve; });
+  const app = harness({ query: '?lang=en', catalogResponse: entries => new Promise(resolve => {
+    finish = () => resolve({ ok: true, json: async () => ({ entries }) });
+    began();
+  }) });
+  await requested;
+  const el = name => app.selectors.get(name);
+  el('#search').value = 'Synthetic'; el('#search').oninput();
+  assert.equal(el('#result-grid').textContent, translations.en.loading);
+  assert.equal(el('#featured-section').hidden, true);
+  assert.ok(!el('#results-title').textContent.includes('0 items'));
+  await app.click();
+  assert.equal(el('#result-grid').textContent, translations.zh.loading);
+  el('#reset').onclick();
+  assert.equal(el('#featured-section').hidden, true);
+  finish(); await app.ready;
+  assert.ok(el('#result-grid').textContent.includes('合成中文标题'));
+  assert.equal(el('#featured-section').hidden, false);
+});
+
+for (const [name, catalogResponse, detail] of [
+  ['HTTP', () => ({ ok: false, status: 503 }), tr => tr.loadRequestFailed.replace('{status}', '503')],
+  ['bad shape', () => ({ ok: true, json: async () => ({}) }), tr => tr.loadBadFormat],
+  ['offline', () => { throw new Error('Synthetic offline'); }, () => 'Synthetic offline'],
+]) {
+  test('catalog ' + name + ' failure survives filters, reset and a locale switch', async () => {
+    const app = harness({ query: '?lang=en', catalogResponse }); await app.ready;
+    const el = name => app.selectors.get(name);
+    const check = tr => {
+      assert.equal(el('#result-grid').textContent, tr.loadFailed.replace('{error}', detail(tr)));
+      assert.equal(el('#featured-section').hidden, true);
+      assert.ok(!el('#results-title').textContent.includes(tr.resultsCount.replace('{n}', '0')));
+    };
+    check(translations.en);
+    el('#search').value = 'unseen'; el('#search').oninput(); check(translations.en);
+    el('#live-filter').onclick(); check(translations.en);
+    el('#cost-filter').onclick(); check(translations.en);
+    el('#reset').onclick(); check(translations.en);
+    await app.click(); check(translations.zh);
+    assert.equal(app.requests.filter(url => url === './entries.json').length, 1);
+  });
+}
+
+test('a successfully loaded empty catalog still reports zero results', async () => {
+  const app = harness({ query: '?lang=en', catalogResponse: () => ({ ok: true, json: async () => ({ entries: [] }) }) });
+  await app.ready;
+  assert.equal(app.selectors.get('#result-grid').textContent, translations.en.empty);
+  assert.ok(app.selectors.get('#results-title').textContent.includes('0 items'));
+});

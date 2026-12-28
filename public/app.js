@@ -8,6 +8,8 @@ const FEATURED_IDS = ['x-2095596175705399482', 'macos-27-simulator', 'x-20956097
 let i18n = {};
 let lang = 'zh';
 let entries = [];
+// null means the catalog loaded successfully, even if it was empty.
+let catalogNotice = () => t('loading');
 let active = 'all';
 let live = false;
 let cost = false;
@@ -313,7 +315,7 @@ function featured() {
 
 function render() {
   const q = ($('#search')?.value || '').trim().toLowerCase();
-  const filtered = entries.filter((e) => {
+  const filtered = catalogNotice ? [] : entries.filter((e) => {
     if (active !== 'all' && e.category !== active) return false;
     if (live && !e.live_url) return false;
     if (cost && !e.cost_note) return false;
@@ -323,13 +325,13 @@ function render() {
   });
 
   const featuredSection = $('#featured-section');
-  if (featuredSection) featuredSection.hidden = !!q || active !== 'all' || live || cost;
+  if (featuredSection) featuredSection.hidden = !!catalogNotice || !!q || active !== 'all' || live || cost;
 
   const resultsTitle = $('#results-title');
   if (resultsTitle) {
     resultsTitle.replaceChildren(
       document.createTextNode(catLabel(active) + ' '),
-      node('span', '', t('resultsCount', { n: filtered.length }))
+      node('span', '', catalogNotice ? '' : t('resultsCount', { n: filtered.length }))
     );
   }
 
@@ -351,7 +353,7 @@ function render() {
     b.onclick = () => openDetail(e);
     grid.append(b);
   });
-  if (!filtered.length) grid.append(node('p', 'empty', t('empty')));
+  if (!filtered.length) grid.append(node('p', 'empty', catalogNotice ? catalogNotice() : t('empty')));
 
   const more = $('#more');
   if (more) {
@@ -473,12 +475,19 @@ function wireEvents() {
 }
 
 async function load() {
+  let describeError;
+  function fail(key, vars) {
+    describeError = () => t(key, vars);
+    throw new Error(describeError());
+  }
   try {
+    render();
     const response = await fetch('./entries.json');
-    if (!response.ok) throw new Error(t('loadRequestFailed', { status: response.status }));
+    if (!response.ok) fail('loadRequestFailed', { status: response.status });
     const data = await response.json();
-    if (!Array.isArray(data.entries)) throw new Error(t('loadBadFormat'));
+    if (!Array.isArray(data.entries)) fail('loadBadFormat');
     entries = data.entries;
+    catalogNotice = null;
     const total = $('#total');
     if (total) total.textContent = entries.length;
     const liveCount = $('#live-count');
@@ -487,9 +496,8 @@ async function load() {
     featured();
     render();
   } catch (error) {
-    $('#result-grid').replaceChildren(node('p', 'empty', t('loadFailed', { error: error.message })));
-    const featuredSection = $('#featured-section');
-    if (featuredSection) featuredSection.hidden = true;
+    catalogNotice = () => t('loadFailed', { error: describeError ? describeError() : error.message });
+    render();
     console.error(error);
   }
 }
