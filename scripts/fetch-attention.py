@@ -111,19 +111,23 @@ def main():
     doc = json.loads(Path(args.metrics).read_text())
     by_id = doc.get("by_status_id") or {}
     fetched_at = doc.get("fetched_at") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Validate and serialize every catalog before changing any mirror.
+    pending = []
     for rel in args.targets:
         path = ROOT / rel
         if not path.exists():
-            print(f"skip missing {rel}")
+            pending.append((None, None, f"skip missing {rel}"))
             continue
         data, entries, wrapped = load_doc(path)
         n = attach(entries, by_id, fetched_at)
         if wrapped:
             data["updated"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-            path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-        else:
-            path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-        print(f"{rel}: attached attention on {n}/{len(entries)} entries")
+        payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+        pending.append((path, payload, f"{rel}: attached attention on {n}/{len(entries)} entries"))
+    for path, payload, message in pending:
+        if path is not None:
+            path.write_text(payload)
+        print(message)
 
 
 if __name__ == "__main__":
