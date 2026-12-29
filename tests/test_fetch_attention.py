@@ -148,6 +148,54 @@ class CommandTests(unittest.TestCase):
                     else:
                         self.assertEqual(attention["derived"], {"engage_per_1k_impr": expected})
 
+    def test_invalid_later_target_preserves_all_catalogs(self):
+        good = '[{"source_url":"https://x.com/demo/status/123"}]\n'
+        invalid_metric = '[{"source_url":"https://x.com/demo/status/456"}]\n'
+        for bad in ["not json", '{"unsupported": []}', invalid_metric]:
+            for position in [1, 2]:
+                with self.subTest(bad=bad, position=position), tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    metrics = root / "metrics.json"
+                    metrics.write_text(json.dumps({"fetched_at": FETCHED_AT, "by_status_id": {
+                        "123": {"like_count": 3}, "456": {"like_count": "invalid"},
+                    }}))
+                    targets = [root / f"catalog-{i}.json" for i in range(3)]
+                    originals = [bad if i == position else good for i in range(3)]
+                    for target, original in zip(targets, originals):
+                        target.write_text(original)
+                    proc = subprocess.run(
+                        [sys.executable, str(SCRIPT), "--metrics", str(metrics),
+                         "--targets", *map(str, targets)], capture_output=True, text=True,
+                    )
+                    self.assertNotEqual(proc.returncode, 0)
+                    self.assertEqual([p.read_text() for p in targets], originals)
+                    self.assertEqual(proc.stdout, "")
+
+    def test_valid_refresh_keeps_mirror_and_skip_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            metrics, first, last = (root / f"{name}.json" for name in ("metrics", "first", "last"))
+            missing = f"{first}.absent"
+            metrics.write_text(json.dumps({"fetched_at": FETCHED_AT, "by_status_id": {
+                "123": {"like_count": 0},
+            }}))
+            records = [{"source_url": "https://x.com/demo/status/123"}]
+            first.write_text(json.dumps(records))
+            last.write_text(json.dumps({"entries": records, "title": "mirror"}))
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT), "--metrics", str(metrics), "--targets",
+                 str(first), missing, str(last)], capture_output=True, text=True,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(proc.stdout.splitlines(), [
+                f"{first}: attached attention on 1/1 entries", f"skip missing {missing}",
+                f"{last}: attached attention on 1/1 entries",
+            ])
+            listed, wrapped = json.loads(first.read_text()), json.loads(last.read_text())
+            self.assertEqual(listed[0]["attention"]["metrics"], {"likes": 0})
+            self.assertEqual(wrapped["entries"], listed)
+            self.assertEqual(wrapped["title"], "mirror")
+
     def test_invalid_input_fails_without_writing_target(self):
         for metrics_text, target_text in [
             ("not json", '[{"source_url": "https://x.com/demo/status/123"}]'),
