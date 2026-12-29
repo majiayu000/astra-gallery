@@ -5437,15 +5437,15 @@
         "zh": "FrontierMath Tier 4 近饱和声称"
       },
       "description": {
-        "en": "OpenAI reports Astra at 97.6% on FrontierMath Tier 4 (v2) vs Sol ~83% and Fable 5.1 87.8%; paired with claims of helping solve long-standing open math problems.",
-        "zh": "OpenAI 称 Astra 在 FrontierMath Tier 4（v2）达 97.6%，对比 Sol 约 83%、Fable 5.1 的 87.8%；并称有助于攻克长期未解数学题。"
+        "en": "OpenAI reports Astra at 97.6% on FrontierMath Tier 4 (v2) vs Sol ~83% and Fable 5.1 87.8%; paired with claims of helping solve long-standing open math problems. Vellum cites Epoch’s note that OpenAI funded FrontierMath and has exclusive access to part of it.",
+        "zh": "OpenAI 称 Astra 在 FrontierMath Tier 4（v2）达 97.6%，对比 Sol 约 83%、Fable 5.1 的 87.8%；并称有助于攻克长期未解数学题。Vellum 引述 Epoch 的说明：OpenAI 资助了 FrontierMath，并独家访问其中一部分内容。"
       },
       "category": "math-science",
       "proof_type": "benchmark-thread",
       "source_url": "https://www.vellum.ai/blog/gpt-6-astra-benchmarks-explained",
       "live_url": null,
       "author": "OpenAI (via Vellum); Epoch notes funding caveats",
-      "cost_note": "Vellum notes Epoch: OpenAI funded FrontierMath and has exclusive access to part of it",
+      "cost_note": null,
       "why_included": "Headline math saturation number with an important independence caveat for gallery honesty.",
       "verified": true,
       "media": {
@@ -5483,15 +5483,15 @@
         "zh": "SRE-Bench 二进制逆向工程"
       },
       "description": {
-        "en": "OpenAI reports Astra solves 88.0% of SRE-Bench tasks in one attempt and 99.2% within four (vs Sol 55.9%/68.7%), measuring reverse engineering of binaries without source.",
-        "zh": "OpenAI 称 Astra 在 SRE-Bench 单次尝试解出 88.0%、四次内 99.2%（Sol 为 55.9%/68.7%），衡量无源码二进制逆向能力。"
+        "en": "OpenAI reports Astra solves 88.0% of SRE-Bench tasks in one attempt and 99.2% within four (vs Sol 55.9%/68.7%), measuring reverse engineering of binaries without source. Latent Space cites ValsAI’s caveats about pass@4 and the custom evaluation harness.",
+        "zh": "OpenAI 称 Astra 在 SRE-Bench 单次尝试解出 88.0%、四次内 99.2%（Sol 为 55.9%/68.7%），衡量无源码二进制逆向能力。Latent Space 引述 ValsAI 的提醒：解读结果时需考虑 pass@4 指标和定制评测工具。"
       },
       "category": "cyber",
       "proof_type": "benchmark-thread",
       "source_url": "https://www.vellum.ai/blog/gpt-6-astra-benchmarks-explained",
       "live_url": null,
       "author": "OpenAI (via Vellum summary)",
-      "cost_note": "Latent Space also notes ValsAI commentary on pass@4 / custom harness caveats",
+      "cost_note": null,
       "why_included": "Concrete cyber capability number with attempt protocol; gallery-worthy because it is capability + harness-caveat.",
       "verified": true,
       "media": {
