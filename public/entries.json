@@ -1,6 +1,50 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-30",
   "entries": [
+    {
+      "id": "ev-loong-desert-rave",
+      "title": {
+        "en": "Desert Rave",
+        "zh": "Desert Rave · 沙漠音乐节赛车"
+      },
+      "description": {
+        "en": "Choose a car and race through three stages at a desert music festival. The course includes a night race and flashing lights.",
+        "zh": "选一辆车，在沙漠音乐节的赛道上挑战三个关卡。赛程包含夜赛，沿途有闪光效果。"
+      },
+      "category": "3d-spatial",
+      "proof_type": "source+creator-statement+live-url",
+      "source_url": "https://astra-games.ycombinator.com/g/desert-rave-258",
+      "live_url": "https://evloong-desert-rave.crdc95k4nj.chatgpt.site/?track=canyon&lang=en&sky=canyon-sun",
+      "author": "Li Zhen (SoloPup / @oakfilm)",
+      "cost_note": null,
+      "why_included": {
+        "en": "The Astra Games listing links to the game. Li Zhen describes directing and playtesting it across several iterations with Codex assistance. Links and credit only; no independent playtest.",
+        "zh": "Astra Games 收录页附有游戏链接。Li Zhen 在设计说明中写到，自己负责指导和试玩，借助 Codex 多次迭代。此处仅收录链接与署名，未独立试玩。"
+      },
+      "verified": true
+    },
+    {
+      "id": "ev-loong-alpine-rush-christmas",
+      "title": {
+        "en": "EV-LOONG: Alpine Rush Christmas Edition",
+        "zh": "EV-LOONG: Alpine Rush · 圣诞雪山速降"
+      },
+      "description": {
+        "en": "Drive a Santa-hat SUV downhill through ten Christmas stages. Steer between gates, jump through rings and collect coins in the snow.",
+        "zh": "驾驶戴着圣诞帽的越野车，挑战十个雪山速降关卡。穿过旗门、跃过圆环，沿路收集金币。"
+      },
+      "category": "3d-spatial",
+      "proof_type": "source+creator-statement+live-url",
+      "source_url": "https://astra-games.ycombinator.com/g/ev-loong-alpine-rush-christmas-edition-1k6",
+      "live_url": "https://evloong-christmas-downhill.crdc95k4nj.chatgpt.site/?lang=en",
+      "author": "Li Zhen (SoloPup / @oakfilm)",
+      "cost_note": null,
+      "why_included": {
+        "en": "Li Zhen’s published Astra Games brief starts from the Dongchuan codebase and calls for arcade handling and ramps. Links and credit only; no independent playtest.",
+        "zh": "Li Zhen 在 Astra Games 发布的设计说明以既有的东川赛车代码为起点，要求加入街机式操控和跳台。此处仅收录链接与署名，未独立试玩。"
+      },
+      "verified": true
+    },
     {
       "id": "ev-loong-akina-drift-king",
       "title": {
