@@ -277,3 +277,38 @@ test('a successfully loaded empty catalog still reports zero results', async () 
   assert.equal(app.selectors.get('#result-grid').textContent, translations.en.empty);
   assert.ok(app.selectors.get('#results-title').textContent.includes('0 items'));
 });
+
+test('live count, badges, filter and detail links agree on usable demo addresses', async () => {
+  const examples = [
+    [null, null], ['   ', null], ['https://', null], ['mailto:demo@example.test', null],
+    [true, null], [{}, null],
+    ['https://example.test/demo', 'https://example.test/demo'],
+    ['./demo', 'https://example.test/astra-gallery/demo'],
+  ];
+  for (const code of ['en', 'zh']) {
+    const app = harness({ query: '?lang=' + code, catalogResponse: ([base]) => ({
+      ok: true, json: async () => ({ entries: examples.map(([live_url], i) => ({
+        ...base, id: 'case-' + i, title: 'Case ' + i, live_url,
+      })) }),
+    }) });
+    await app.ready;
+    const el = selector => app.selectors.get(selector);
+    const cards = () => el('#result-grid').querySelectorAll('button');
+    const expected = examples.filter(([, href]) => href);
+    assert.equal(el('#total').textContent, String(examples.length));
+    assert.equal(el('#live-count').textContent, String(expected.length));
+    for (const [i, card] of cards().entries()) {
+      const wanted = examples[i][1];
+      assert.equal(card.querySelectorAll('span').some(span => span.className === 'badge-live'), Boolean(wanted));
+      card.onclick();
+      const liveLink = el('#detail-body').querySelectorAll('a').find(link => link.textContent === translations[code].openLive);
+      assert.equal(liveLink?.href ?? null, wanted);
+      el('#detail').close();
+    }
+    el('#live-filter').onclick();
+    assert.deepEqual(cards().map(card => card.querySelector('h3').textContent),
+      examples.flatMap(([, href], i) => href ? ['Case ' + i] : []));
+    el('#reset').onclick();
+    assert.equal(cards().length, examples.length);
+  }
+});
