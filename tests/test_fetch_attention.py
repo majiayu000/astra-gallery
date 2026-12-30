@@ -71,6 +71,24 @@ class AttachTests(unittest.TestCase):
         self.assertEqual(entry["attention"]["metrics"], {"likes": 0})
         self.assertNotIn("derived", entry["attention"])
 
+    def test_counts_never_coerce_booleans_fractions_or_negatives(self):
+        for src, _ in fetch_attention.API_TO_UI:
+            for value in (True, False, 1.9, -0.5, -3, "-2"):
+                with self.subTest(field=src, value=value):
+                    entry = {"source_url": "https://x.com/demo/status/123",
+                             "attention": {"metrics": {"likes": 8}}}
+                    before = copy.deepcopy(entry)
+                    with self.assertRaises(ValueError):
+                        fetch_attention.attach([entry], {"123": {src: value}}, FETCHED_AT)
+                    self.assertEqual(entry, before)
+
+    def test_whole_counts_keep_supported_numeric_forms_and_missing_values(self):
+        for value, expected in ((0, 0), ("0", 0), (42, 42), (42.0, 42), ("42", 42)):
+            with self.subTest(value=value):
+                self.assertEqual(fetch_attention.map_metrics({"like_count": value,
+                                                              "reply_count": None}),
+                                 {"likes": expected})
+
     def test_invalid_metric_still_raises(self):
         entry = {"source_url": "https://x.com/demo/status/123", "attention": {"metrics": {"likes": 8}}}
         before = copy.deepcopy(entry)

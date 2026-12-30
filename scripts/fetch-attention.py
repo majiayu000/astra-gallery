@@ -46,7 +46,14 @@ def map_metrics(pm: dict) -> dict:
     out = {}
     for src, dst in API_TO_UI:
         if src in pm and pm[src] is not None:
-            out[dst] = int(pm[src])
+            value = pm[src]
+            if (isinstance(value, bool) or not isinstance(value, (int, float, str))
+                    or (isinstance(value, float) and not value.is_integer())):
+                raise ValueError(f"{src} must be a non-negative whole count")
+            count = int(value)
+            if count < 0:
+                raise ValueError(f"{src} must be a non-negative whole count")
+            out[dst] = count
     return out
 
 
