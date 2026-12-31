@@ -1,0 +1,25 @@
+name: Gallery pull request tests
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gallery-pr-tests-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run attention tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Run gallery tests
+        run: node --test tests/*.cjs
