@@ -24,6 +24,7 @@ function harness({ query = '', saved = null, navigatorLanguage = 'en', storageTh
     addEventListener() {}
     querySelector(tag) { return this.querySelectorAll(tag)[0] || null; }
     querySelectorAll(tag) { return this.children.flatMap(child => [child, ...child.querySelectorAll(tag)]).filter(child => child.tagName === tag.toUpperCase()); }
+    focus() { document.activeElement = this; }
     showModal() { this.open = true; }
     close() { this.open = false; }
   }
@@ -310,5 +311,35 @@ test('live count, badges, filter and detail links agree on usable demo addresses
       examples.flatMap(([, href], i) => href ? ['Case ' + i] : []));
     el('#reset').onclick();
     assert.equal(cards().length, examples.length);
+  }
+});
+
+test('showing more cases moves focus to the first newly revealed card, including the final batch', async () => {
+  for (const code of ['en', 'zh']) {
+    for (const count of [13, 24, 25]) {
+      const app = harness({ query: '?lang=' + code, catalogResponse: ([base]) => ({
+        ok: true, json: async () => ({ entries: Array.from({ length: count }, (_, i) => ({
+          ...base, id: 'case-' + i, title: 'Case ' + (i + 1),
+        })) }),
+      }) });
+      await app.ready;
+      const grid = app.selectors.get('#result-grid');
+      const more = app.selectors.get('#more');
+      const cards = () => grid.querySelectorAll('button');
+      assert.equal(cards().length, 12);
+
+      while (!more.hidden) {
+        const previousCount = cards().length;
+        more.focus();
+        more.onclick();
+        const revealed = cards();
+        assert.equal(revealed.length, Math.min(previousCount + 12, count));
+        assert.equal(app.context.document.activeElement, revealed[previousCount]);
+        assert.equal(revealed[previousCount].querySelector('h3').textContent,
+          'Case ' + (previousCount + 1));
+        assert.equal(more.hidden, revealed.length === count);
+      }
+      assert.equal(cards().length, count);
+    }
   }
 });
