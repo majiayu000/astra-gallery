@@ -464,8 +464,11 @@ function wireEvents() {
     render();
   };
   $('#more').onclick = () => {
+    const previousLimit = limit;
     limit += 12;
     render();
+    // The More button follows the cards, so continue from the newly revealed batch.
+    $('#result-grid').querySelectorAll('button')[previousLimit]?.focus();
   };
   document.addEventListener('keydown', (e) => {
     if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) && !$('#detail').open) {
