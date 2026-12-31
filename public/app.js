@@ -61,6 +61,7 @@ function node(tag, cls, text) {
 }
 
 function url(v) {
+  if (typeof v !== 'string' || !v.trim()) return null;
   try {
     const u = new URL(v, BASE);
     return ['https:', 'http:'].includes(u.protocol) ? u.href : null;
@@ -284,7 +285,7 @@ function categories() {
 function badges(e) {
   const b = node('div', 'badges');
   b.append(node('span', '', catLabel(e.category) || e.category));
-  if (e.live_url) b.append(node('span', 'badge-live', t('badgeLive')));
+  if (url(e.live_url)) b.append(node('span', 'badge-live', t('badgeLive')));
   if (e.cost_note) b.append(node('span', 'badge-cost', t('badgeCost')));
   return b;
 }
@@ -317,7 +318,7 @@ function render() {
   const q = ($('#search')?.value || '').trim().toLowerCase();
   const filtered = catalogNotice ? [] : entries.filter((e) => {
     if (active !== 'all' && e.category !== active) return false;
-    if (live && !e.live_url) return false;
+    if (live && !url(e.live_url)) return false;
     if (cost && !e.cost_note) return false;
     if (!q) return true;
     const hay = [field(e.title), field(e.description), e.author, catLabel(e.category)].join(' ').toLowerCase();
@@ -491,7 +492,7 @@ async function load() {
     const total = $('#total');
     if (total) total.textContent = entries.length;
     const liveCount = $('#live-count');
-    if (liveCount) liveCount.textContent = entries.filter((e) => e.live_url).length;
+    if (liveCount) liveCount.textContent = entries.filter((e) => url(e.live_url)).length;
     categories();
     featured();
     render();
