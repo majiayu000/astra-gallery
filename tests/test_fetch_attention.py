@@ -39,6 +39,49 @@ class AttachTests(unittest.TestCase):
                     self.assertEqual(fetch_attention.attach([entry], by_id, FETCHED_AT), 0)
                     self.assertEqual(entry, before)
 
+    def test_attention_matches_only_its_own_status_url(self):
+        valid = (
+            "https://x.com/demo/status/123",
+            "http://twitter.com/demo/status/123",
+            "https://WWW.X.COM/demo/status/123?ref=test",
+            "https://mobile.twitter.com/demo/status/123/photo/1",
+            "https://www.twitter.com/demo/status/123#note",
+            "https://mobile.x.com/demo/status/123/",
+            "https://m.twitter.com/demo/status/123",
+            "https://x.com/i/status/123",
+        )
+        invalid = (
+            "https://notx.com/demo/status/123",
+            "https://faketwitter.com/demo/status/123",
+            "https://example.test/x.com/demo/status/123",
+            "https://example.test/?next=https://x.com/demo/status/123",
+            "https://x.com/redirect/x.com/demo/status/123",
+            "https://x.com/demo/status/123suffix",
+            "https://x.com/demo/status/123.0",
+            "ftp://x.com/demo/status/123",
+            "x.com/demo/status/123",
+            "https://[malformed/x.com/demo/status/123",
+            True,
+            {"url": "https://x.com/demo/status/123"},
+        )
+        for url in (*valid, *invalid):
+            for populated in (False, True):
+                with self.subTest(url=url, populated=populated):
+                    entry = {"source_url": url, "title": "Existing entry"}
+                    if populated:
+                        entry["attention"] = {"metrics": {"likes": 8}}
+                    before = copy.deepcopy(entry)
+                    expected = url in valid
+                    self.assertEqual(
+                        fetch_attention.attach([entry], {"123": {"like_count": 3}}, FETCHED_AT),
+                        int(expected),
+                    )
+                    if expected:
+                        self.assertEqual(entry["attention"]["status_id"], "123")
+                        self.assertEqual(entry["attention"]["metrics"], {"likes": 3})
+                    else:
+                        self.assertEqual(entry, before)
+
     def test_partial_map_updates_only_matching_entry(self):
         entries = [
             {"source_url": "https://twitter.com/demo/status/123", "title": "Updated"},
