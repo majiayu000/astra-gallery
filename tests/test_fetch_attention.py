@@ -82,6 +82,41 @@ class AttachTests(unittest.TestCase):
                     else:
                         self.assertEqual(entry, before)
 
+    def test_ambiguous_status_paths_leave_attention_unchanged(self):
+        invalid = (
+            "https://x.com/demo/status/123/../../../other/status/456",
+            "https://x.com/demo/status/123/%2e%2e/%2E%2e/%2E%2E/other/status/456",
+            "https://x.com/demo/status/123/.%2e/.%2E/.%2e/other/status/456",
+            "https://x.com/demo/status/123/%2e./%2E./%2e./other/status/456",
+            "https://x.com/demo/status/123/./photo/1",
+            "https://x.com/demo/status/123/%2E/photo/1",
+            r"https://x.com/demo/status/123/..\..\..\other/status/456",
+            r"https://x.com/demo/status/123/photo\1",
+        )
+        valid = (
+            "https://www.twitter.com/demo/status/123/photo/1?next=/../other/status/456",
+            "https://mobile.x.com/demo/status/123#%2e%2e/other/status/456",
+            "https://x.com/demo/status/123/photo/figure..1",
+            "https://x.com/demo/status/123/photo/%252e",
+            "https://x.com/demo/status/123/photo/...",
+            r"https://x.com/demo/status/123?text=..\other#%2e",
+        )
+        by_id = {"123": {"like_count": 3}, "456": {"like_count": 4}}
+        for url in (*valid, *invalid):
+            for populated in (False, True):
+                with self.subTest(url=url, populated=populated):
+                    entry = {"source_url": url}
+                    if populated:
+                        entry["attention"] = {"metrics": {"likes": 8}}
+                    before = copy.deepcopy(entry)
+                    expected = url in valid
+                    self.assertEqual(fetch_attention.attach([entry], by_id, FETCHED_AT), int(expected))
+                    if expected:
+                        self.assertEqual(entry["attention"]["status_id"], "123")
+                        self.assertEqual(entry["attention"]["metrics"], {"likes": 3})
+                    else:
+                        self.assertEqual(entry, before)
+
     def test_partial_map_updates_only_matching_entry(self):
         entries = [
             {"source_url": "https://twitter.com/demo/status/123", "title": "Updated"},

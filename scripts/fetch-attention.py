@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATUS_HOSTS = {"x.com", "www.x.com", "mobile.x.com",
                 "twitter.com", "www.twitter.com", "mobile.twitter.com", "m.twitter.com"}
 STATUS_RE = re.compile(r"^/[^/]+/status/([0-9]+)(?:/|$)", re.I)
+PATH_DOT_SEGMENT_RE = re.compile(r"(?:\.|%2e){1,2}", re.I)
 API_TO_UI = [
     ("impression_count", "impressions"),
     ("like_count", "likes"),
@@ -80,6 +81,11 @@ def source_status_id(url: object) -> str | None:
     except ValueError:
         return None
     if parsed.scheme not in {"http", "https"} or parsed.netloc.lower() not in STATUS_HOSTS:
+        return None
+    # Browser HTTP(S) URLs normalize dot segments and backslash separators.
+    if "\\" in parsed.path or any(
+        PATH_DOT_SEGMENT_RE.fullmatch(part) for part in parsed.path.split("/")
+    ):
         return None
     match = STATUS_RE.match(parsed.path)
     return match.group(1) if match else None
