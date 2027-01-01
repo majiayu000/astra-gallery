@@ -29,9 +29,13 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-STATUS_RE = re.compile(r"(?:x\.com|twitter\.com)/[^/]+/status/(\d+)", re.I)
+STATUS_HOSTS = {"x.com", "www.x.com", "mobile.x.com",
+                "twitter.com", "www.twitter.com", "mobile.twitter.com", "m.twitter.com"}
+STATUS_RE = re.compile(r"^/[^/]+/status/([0-9]+)(?:/|$)", re.I)
+PATH_DOT_SEGMENT_RE = re.compile(r"(?:\.|%2e){1,2}", re.I)
 API_TO_UI = [
     ("impression_count", "impressions"),
     ("like_count", "likes"),
@@ -68,14 +72,31 @@ def derive(m: dict):
     return {"engage_per_1k_impr": round(1000.0 * engage / impr, 1)}
 
 
+def source_status_id(url: object) -> str | None:
+    """Identify a status from its own X/Twitter URL, not embedded text."""
+    if not isinstance(url, str):
+        return None
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return None
+    if parsed.scheme not in {"http", "https"} or parsed.netloc.lower() not in STATUS_HOSTS:
+        return None
+    # Browser HTTP(S) URLs normalize dot segments and backslash separators.
+    if "\\" in parsed.path or any(
+        PATH_DOT_SEGMENT_RE.fullmatch(part) for part in parsed.path.split("/")
+    ):
+        return None
+    match = STATUS_RE.match(parsed.path)
+    return match.group(1) if match else None
+
+
 def attach(entries: list, by_id: dict, fetched_at: str) -> int:
     n = 0
     for e in entries:
-        url = e.get("source_url") or ""
-        mo = STATUS_RE.search(url)
-        if not mo:
+        sid = source_status_id(e.get("source_url"))
+        if not sid:
             continue
-        sid = mo.group(1)
         pm = by_id.get(sid)
         if not pm:
             continue
